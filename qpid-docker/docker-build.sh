@@ -163,13 +163,16 @@ Well done! Now you can continue with building the Docker image:
   # Go to $qpid_dist_dir/${qpid_version}/docker/
   $ cd $qpid_dist_dir/${qpid_version}/docker/
 
-  # For Ubuntu with JRE 17
-  $ docker build -f ./Containerfile -t qpid-ubuntu .
+  # For Ubuntu with JRE 25
+  $ docker build -f ./Containerfile --build-arg BROKER_VERSION=${qpid_version} -t qpid-ubuntu:${qpid_version} .
 
-  # For Alpine with JRE 17
-  $ docker build -f ./Containerfile --build-arg OS_NAME=alpine -t qpid-alpine .
+  # For Alpine with JRE 25
+  $ docker build -f ./Containerfile --build-arg OS_NAME=alpine --build-arg BROKER_VERSION=${qpid_version} -t qpid-alpine:${qpid_version} .
 
-Note: -t qpid-ubuntu and -t qpid-alpine are just a tag names for the purpose of this guide
+Note: qpid-ubuntu and qpid-alpine are example image names.
+These commands build only the host platform. For release builds, tests, and
+multiarchitecture publication with Podman, see step 16 of
+doc/developer-guide/src/main/markdown/release-instructions.md in the source repository.
 
 For more info see README.md
 

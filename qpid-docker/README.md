@@ -1,21 +1,26 @@
 ## Docker Image Example
 
 This is an example on how a Docker Image For Apache Qpid Broker-J based on Eclipse Temurin JRE image can be created.
+The supplied Containerfile uses Java 25 for both Ubuntu and Alpine. Both base images must provide the target
+architectures; check their registry manifests before a release build.
+
+For release builds covering `linux/amd64` and `linux/arm64`, smoke tests, manifest creation, and publication with
+Podman, follow step 16 of the [release instructions](../doc/developer-guide/src/main/markdown/release-instructions.md).
 
 ## Building Container Image
 
 To use an official Apache release in your image run the following command from the qpid-docker directory where
-<QPID_RELEASE_VERSION> is the release version you wish to use (e.g. 9.1.0):
+`<QPID_RELEASE_VERSION>` is the release version you wish to use:
 
 ```
 cd qpid-docker
 
-docker-build.sh --release <QPID_RELEASE_VERSION>
+./docker-build.sh --release <QPID_RELEASE_VERSION>
 ```
 
-This will download the Qpid Broker-J release and copy all the files necessary to build the pre-configured Docker image
-and provide you with additional instructions. Follow these instructions to finish building the image you want based on
-the provided Docker file or even one of your own.
+This downloads the Qpid Broker-J release and prepares the container build context; it does not build or push an image.
+The script extracts and removes the downloaded archive. For release work, download and retain an archive separately,
+verify its published signature and checksum, then use `--local-dist-path` below with that verified archive.
 
 If you would rather prefer to build the docker image from local Broker-J distribution, build the parent project using
 the command
@@ -33,12 +38,17 @@ cd qpid-docker
 Execute the command
 
 ```
-docker-build.sh --local-dist-path <PATH_TO_LOCAL_QPID_DISTRIBUTION>
+./docker-build.sh --local-dist-path <PATH_TO_LOCAL_QPID_DISTRIBUTION>
 ```
 
 This will copy all the files necessary to build the pre-configured Docker image and provide you with additional
 instructions. Follow these instructions to finish building the image you want based on one of the provided Docker file
 or even one of your own.
+
+The printed build commands pass `BROKER_VERSION` explicitly. Preserve this argument when adapting the commands;
+otherwise the image's Broker-J version labels default to `unknown`. A normal `docker build` builds the host platform.
+Use the release instructions for building and testing both architectures and publishing manifest lists. Podman's
+`docker://` destination syntax is not accepted by `docker push`.
 
 ### Container Structure
 
